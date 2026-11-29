@@ -1,32 +1,21 @@
 {
-  "type": "simpleores:simple_crafting_table",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredient": {
+  "key": {
+    "L": {
+      "tag": "minecraft:logs"
+    },
     "S": {
-      "item": "minecraft:stick"
+      "item": "megabreakertools:simple_hoe"
     },
     "I": {
       "item": "simpleores:ignithra_block"
-    },
-    "A": {
-      "item": "simpleores:astralite_block"
-    },
-    "N": {
-      "item": "simpleores:nexalite_block"
-    },
-    "H": {
-      "item": "megabreakertools:simple_hoe"
-    },
-    "i": {
-      "item": "minecraft:iron_block"
     }
   },
   "pattern": [
-    " AAIi",
-    "NNAiH",
-    "N   S",
-    "    S",
-    "    S"
+    "III",
+    " SI",
+    " L "
   ],
   "result": {
     "count": 1,

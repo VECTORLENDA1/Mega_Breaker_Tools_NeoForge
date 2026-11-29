@@ -2,12 +2,6 @@
 
 
   "1":             "||ITEMS||",
-  "item.megabreakertools.celestine": "Celestine Gem",
-  "item.megabreakertools.zenithra": "Zenithra Gem",
-  "item.megabreakertools.astralite": "Astralite",
-  "item.megabreakertools.nexalite": "Nexalite",
-  "item.megabreakertools.ignithra": "Ignithra",
-  "item.megabreakertools.antracite": "Antracite",
 
 
   "2":            "||PICKAXE TOOLS||",
@@ -61,7 +55,7 @@
   "8":            "||MEGA AXE TOOLS||",
   "item.megabreakertools.mega_simple_lumberjack": "Mega Simple Lumberjack",
   "item.megabreakertools.mega_advance_lumberjack": "Mega Advance Lumberjack",
-  "item.megabreakertools.mega_ultra_alumberjack": "Mega Ultra Lumberjack",
+  "item.megabreakertools.mega_ultra_lumberjack": "Mega Ultra Lumberjack",
   "item.megabreakertools.mega_ultimate_lumberjack": "Mega Ultimate Lumberjack",
   "item.megabreakertools.mega_legendary_lumberjack": "Mega Legendary Lumberjack",
   "item.megabreakertools.mega_atomic_lumberjack": "Mega Atomic Lumberjack",
@@ -75,5 +69,39 @@
   "item.megabreakertools.mega_atomic_scythe": "Mega Atomic Scythe",
 
 
-  "creativetab.mega_breaker_tools": "Mega Breaker Tools"
+  "10":           "||DROP CLUSTER||",
+  "item.megabreakertools.drop_cluster": "Drop Cluster",
+  "item.megabreakertools.drop_cluster.tooltip": "Right-click to collect the items inside",
+  "item.megabreakertools.drop_cluster.tooltip_manage": "Right-click to open (take out or delete items) - Shift + right-click to collect everything",
+  "screen.megabreakertools.cluster.title": "Drop Cluster",
+  "item.megabreakertools.settings_hint": "Shift + right-click (or G) to open the tool settings",
+  "key.megabreakertools.tool_settings": "Mega Breaker Tools: tool settings",
+  "screen.megabreakertools.tool.size": "Area size",
+  "screen.megabreakertools.tool.mode": "Mode",
+  "screen.megabreakertools.tool.mode.area": "Area",
+  "screen.megabreakertools.tool.mode.tree": "Tree",
+  "screen.megabreakertools.tool.mode.vein": "Vein",
+  "screen.megabreakertools.tool.mode.single": "Single",
+  "screen.megabreakertools.cluster.info": "%s items - %s experience",
+  "screen.megabreakertools.cluster.take_all": "Take all",
+  "screen.megabreakertools.cluster.close": "Close",
+  "screen.megabreakertools.cluster.delete": "Delete",
+  "screen.megabreakertools.cluster.cancel": "Cancel",
+  "screen.megabreakertools.cluster.take": "Take",
+  "screen.megabreakertools.cluster.all": "All",
+  "screen.megabreakertools.cluster.take_amount": "Take out: %s / %s",
+  "screen.megabreakertools.cluster.take_percent": "Take out %s%% of %s kinds (%s items)",
+  "screen.megabreakertools.cluster.delete_percent": "Delete %s%% of %s kinds (%s items)",
+  "screen.megabreakertools.cluster.delete_hint": "Green check: take out - Red X: delete (you can pick several)",
+  "screen.megabreakertools.cluster.amount": "Delete: %s / %s",
+  "item.megabreakertools.drop_cluster.total": "Items inside: %s",
+  "item.megabreakertools.drop_cluster.experience": "Experience inside: %s",
+  "item.megabreakertools.drop_cluster.more": "...and %s more kinds of items",
+  "item.megabreakertools.drop_cluster.inventory_full": "Inventory full! The rest of the items stay in the cluster",
+
+
+  "creativetab.mega_breaker_tools": "Mega Breaker Tools",
+
+  "jei.megabreakertools.crafted_in": "Crafted in a Gravity Core (Simple Ores)",
+  "jei.megabreakertools.mode_info": "Shift + right-click (or G) opens the tool settings, to choose the size and the mode: area or single block (axes also have the Tree Chopper mode: cut the whole tree; pickaxes have the Vein Miner mode: mine the whole ore vein)"
 }

@@ -3,7 +3,7 @@
   "category": "equipment",
   "key": {
     "S": {
-      "item": "minecraft:stick"
+      "tag": "minecraft:logs"
     },
     "I": {
       "item": "simpleores:ignithra_block"
