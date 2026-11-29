@@ -130,7 +130,7 @@ public class ModEvents {
 
         blocksToBreak.forEach(HARVESTED_BLOCKS::remove);
 
-        ServerLevel level = serverPlayer.level();
+        ServerLevel level = serverPlayer.serverLevel();
         addToCluster(level, Vec3.atCenterOf(initialBlockPos), drops.build(), serverPlayer);
         // The block the player broke drops its items right after this: they go to the cluster too
         INITIAL_BLOCK.put(serverPlayer, new InitialBlock(initialBlockPos, level.getGameTime()));
@@ -249,7 +249,7 @@ public class ModEvents {
 
         if (owner != null && owner.isAlive()) {
             if (!owner.getInventory().add(stack)) {
-                spawnCluster(owner.level(), owner.position(), stack, owner);
+                spawnCluster(owner.serverLevel(), owner.position(), stack, owner);
             }
             owner.level().playSound(null, owner.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.6F, 1.0F);
             return;
