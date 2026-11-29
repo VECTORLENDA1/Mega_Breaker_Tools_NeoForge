@@ -1,14 +1,24 @@
 package com.exoticmoss.megabreakertools.datagen;
 
+import com.exoticmoss.megabreakertools.MegaBreakerTools;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.DataGenerator;
+import net.minecraft.data.PackOutput;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
-import com.exoticmoss.megabreakertools.MegaBreakerTools;
+
+import java.util.concurrent.CompletableFuture;
 
 @EventBusSubscriber(modid = MegaBreakerTools.MODID)
 public class DataGenerators {
     @SubscribeEvent
-    public static void gatherData(GatherDataEvent.Client event) {
-        event.createProvider(ModBlockTagProvider::new);
+    public static void gatherData(GatherDataEvent event) {
+        DataGenerator gen = event.getGenerator();
+        PackOutput packOutput = gen.getPackOutput();
+        ExistingFileHelper existingFileHelper = event.getExistingFileHelper();
+        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
+        gen.addProvider(event.includeServer(), new ModBlockTagProvider(packOutput, lookupProvider, existingFileHelper));
     }
 }

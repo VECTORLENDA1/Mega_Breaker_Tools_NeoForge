@@ -56,7 +56,7 @@ public interface IModeSwitchable {
     static int areaRange(ItemStack stack) {
         if (!(stack.getItem() instanceof IModeSwitchable tool)) return 1;
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return Math.clamp(tag.getIntOr(AREA_RANGE_KEY, tool.getRange()), 1, tool.getRange());
+        return Math.clamp(tag.contains(AREA_RANGE_KEY) ? tag.getInt(AREA_RANGE_KEY) : tool.getRange(), 1, tool.getRange());
     }
 
     /// Chooses the area range of the tool (1 = 3x3, 2 = 5x5...).
@@ -87,7 +87,7 @@ public interface IModeSwitchable {
     /// Method to get the current mode
     static int getMiningMode(ItemStack stack) {
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return tag.getIntOr(MINING_MODE_KEY, MODE);
+        return (tag.contains(MINING_MODE_KEY) ? tag.getInt(MINING_MODE_KEY) : MODE);
     }
 
     /// Method to set the mode

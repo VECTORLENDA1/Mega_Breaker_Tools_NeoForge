@@ -1,32 +1,32 @@
 package com.exoticmoss.megabreakertools.client;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.serialization.MapCodec;
 import com.exoticmoss.megabreakertools.MegaBreakerTools;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.special.NoDataSpecialModelRenderer;
-import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import com.exoticmoss.megabreakertools.util.render.SubmitNodeCollector;
+import com.exoticmoss.megabreakertools.util.render.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
+import net.minecraft.resources.ResourceLocation;
+import com.exoticmoss.megabreakertools.util.render.ARGB;
 import net.minecraft.util.Mth;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import org.joml.Vector3f;
-import org.joml.Vector3fc;
 
-import java.util.function.Consumer;
 
 /// Draws the Drop Cluster item as a round 3D ball (in the hotbar, in the hand and dropped on the ground),
 /// like the Gravity Cores of Simple Ores.
 ///
-/// It is used from the item model file: assets/megabreakertools/items/drop_cluster.json
-/// ("type": "megabreakertools:drop_cluster"). Size, angle and position in each place
-/// (hotbar, hand, ground...) come from the "display" part of models/item/drop_cluster.json.
-public class DropClusterItemRenderer implements NoDataSpecialModelRenderer {
+/// Its item model (models/item/drop_cluster.json) is "builtin/entity", so Minecraft asks this to draw it. Size, angle
+/// and position in each place (hotbar, hand, ground...) come from the "display" part of that file.
+public class DropClusterItemRenderer extends BlockEntityWithoutLevelRenderer {
     /// Plain white texture: the colors come from the numbers below.
-    private static final Identifier WHITE = Identifier.fromNamespaceAndPath(MegaBreakerTools.MODID, "textures/entity/drop_cluster.png");
+    private static final ResourceLocation WHITE = ResourceLocation.fromNamespaceAndPath(MegaBreakerTools.MODID, "textures/entity/drop_cluster.png");
     /// Size of the ball (0.5 = one block wide).
     private static final float RADIUS = 0.6f;
     /// Colors of the ball: main color, color of the moving spots and of the glow around it.
@@ -38,8 +38,19 @@ public class DropClusterItemRenderer implements NoDataSpecialModelRenderer {
     /// Light of the ball: max light, so it can be seen in the dark (like the cores).
     private static final int FULL_BRIGHT = 0xF000F0;
 
+    public DropClusterItemRenderer() {
+        super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
+    }
+
     @Override
-    public void submit(PoseStack pose, SubmitNodeCollector collector, int light, int overlay, boolean hasFoil, int outlineColor) {
+    public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        pose.pushPose();
+        pose.translate(0.5, 0.5, 0.5); // the middle of the item
+        submit(pose, new SubmitNodeCollector(buffers));
+        pose.popPose();
+    }
+
+    private void submit(PoseStack pose, SubmitNodeCollector collector) {
         // Items have no world time, so the animation uses the real clock (in ticks: 1 tick = 50 ms)
         float time = (Util.getMillis() % 1_000_000L) / 50f;
 
@@ -102,32 +113,5 @@ public class DropClusterItemRenderer implements NoDataSpecialModelRenderer {
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(FULL_BRIGHT)
                 .setNormal(pose, nx, ny, nz);
-    }
-
-    /// The space the item takes up (a box around the ball).
-    @Override
-    public void getExtents(Consumer<Vector3fc> output) {
-        for (float x : new float[]{-RADIUS, RADIUS}) {
-            for (float y : new float[]{-RADIUS, RADIUS}) {
-                for (float z : new float[]{-RADIUS, RADIUS}) {
-                    output.accept(new Vector3f(x, y, z));
-                }
-            }
-        }
-    }
-
-    /// The part that is read from the item model file: { "type": "megabreakertools:drop_cluster" }
-    public record Unbaked() implements NoDataSpecialModelRenderer.Unbaked {
-        public static final MapCodec<Unbaked> MAP_CODEC = MapCodec.unit(new Unbaked());
-
-        @Override
-        public SpecialModelRenderer<Void> bake(SpecialModelRenderer.BakingContext context) {
-            return new DropClusterItemRenderer();
-        }
-
-        @Override
-        public MapCodec<Unbaked> type() {
-            return MAP_CODEC;
-        }
     }
 }

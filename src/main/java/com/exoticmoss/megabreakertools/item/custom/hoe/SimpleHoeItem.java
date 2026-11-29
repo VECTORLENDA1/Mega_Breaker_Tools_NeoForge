@@ -1,8 +1,11 @@
 package com.exoticmoss.megabreakertools.item.custom.hoe;
 
+import net.minecraft.world.item.DiggerItem;
+import net.minecraft.world.item.Tier;
+import net.minecraft.tags.BlockTags;
+import java.util.List;
+
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemInstance;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
@@ -38,9 +41,9 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-public class SimpleHoeItem extends Item implements IModeSwitchable {
-    public SimpleHoeItem(Properties pProperties) {
-        super(pProperties);
+public class SimpleHoeItem extends DiggerItem implements IModeSwitchable {
+    public SimpleHoeItem(Tier pTier, Properties pProperties) {
+        super(pTier, BlockTags.MINEABLE_WITH_HOE, pProperties);
     }
 
     @Override
@@ -55,9 +58,9 @@ public class SimpleHoeItem extends Item implements IModeSwitchable {
 
     /// This shows the text on the tooltip of the tool
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        addModeTooltip(stack, tooltipComponents);
-        super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        addModeTooltip(stack, tooltipComponents::add);
+        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }
 
     /// Calculates an area of destruction based on the direction of impact
@@ -288,7 +291,7 @@ public class SimpleHoeItem extends Item implements IModeSwitchable {
         /// If he picked something, he plays sound and returns
         if (harvestedAny) {
             level.playSound(null, clickedPos, SoundEvents.CROP_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
-            itemStack.hurtAndBreak(0, player, context.getHand());
+            itemStack.hurtAndBreak(0, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(context.getHand()));
             return InteractionResult.SUCCESS;
         }
 
@@ -313,7 +316,7 @@ public class SimpleHoeItem extends Item implements IModeSwitchable {
 
         if (tilledAny) {
             level.playSound(null, clickedPos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-            itemStack.hurtAndBreak(0, player, context.getHand());
+            itemStack.hurtAndBreak(0, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(context.getHand()));
             return InteractionResult.SUCCESS;
         }
 
@@ -340,7 +343,7 @@ public class SimpleHoeItem extends Item implements IModeSwitchable {
     }
 
     @Override
-    public boolean canPerformAction(ItemInstance stack, net.neoforged.neoforge.common.ItemAbility itemAbility) {
+    public boolean canPerformAction(ItemStack stack, net.neoforged.neoforge.common.ItemAbility itemAbility) {
         return net.neoforged.neoforge.common.ItemAbilities.DEFAULT_HOE_ACTIONS.contains(itemAbility);
     }
 }

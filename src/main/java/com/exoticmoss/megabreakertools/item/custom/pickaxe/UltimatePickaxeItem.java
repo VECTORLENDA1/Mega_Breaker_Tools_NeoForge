@@ -1,7 +1,11 @@
 package com.exoticmoss.megabreakertools.item.custom.pickaxe;
 
+import net.minecraft.world.item.DiggerItem;
+import net.minecraft.world.item.Tier;
+import net.minecraft.tags.BlockTags;
+import java.util.List;
+
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.function.Consumer;
 
 import com.exoticmoss.megabreakertools.item.custom.IModeSwitchable;
@@ -18,15 +22,15 @@ import net.minecraft.world.phys.HitResult;
 import java.util.ArrayList;
 import java.util.List;
 
-public class UltimatePickaxeItem extends Item implements IModeSwitchable {
+public class UltimatePickaxeItem extends DiggerItem implements IModeSwitchable {
     /// Mining an ore in "Vein Miner" mode mines the whole vein (see VeinFinder)
     @Override
     public boolean minesVeins() {
         return true;
     }
 
-    public UltimatePickaxeItem(Properties pProperties) {
-        super(pProperties);
+    public UltimatePickaxeItem(Tier pTier, Properties pProperties) {
+        super(pTier, BlockTags.MINEABLE_WITH_PICKAXE, pProperties);
     }
 
     @Override
@@ -41,9 +45,9 @@ public class UltimatePickaxeItem extends Item implements IModeSwitchable {
 
     /// This shows the text on the tooltip of the tool
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        addModeTooltip(stack, tooltipComponents);
-        super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        addModeTooltip(stack, tooltipComponents::add);
+        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }
 
     /// Calculates an area of destruction based on the direction of impact

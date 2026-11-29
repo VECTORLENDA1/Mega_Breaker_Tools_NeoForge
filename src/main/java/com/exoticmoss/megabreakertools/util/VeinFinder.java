@@ -3,7 +3,7 @@ package com.exoticmoss.megabreakertools.util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -25,7 +25,7 @@ import java.util.Set;
 /// A block counts as an ore if it is in c:ores or its id ends with "_ore".
 public final class VeinFinder {
     /// The common tag of all ores (c:ores), the same on NeoForge and Fabric.
-    public static final TagKey<Block> ORES = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "ores"));
+    public static final TagKey<Block> ORES = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "ores"));
     /// Stone types written before the ore name in the ids (deepslate_iron_ore, nether_gold_ore...).
     private static final String[] STONE_PREFIXES = {"deepslate_", "end_stone_", "nether_", "netherrack_", "stone_", "bedrock_", "blackstone_", "basalt_", "tuff_"};
 
@@ -75,8 +75,8 @@ public final class VeinFinder {
     /// The "c:ores/<something>" tags of the block (e.g. c:ores/iron).
     private static Set<TagKey<Block>> oreTags(BlockState state) {
         Set<TagKey<Block>> tags = new HashSet<>();
-        state.typeHolder().tags().forEach(tag -> {
-            Identifier id = tag.location();
+        state.getBlockHolder().tags().forEach(tag -> {
+            ResourceLocation id = tag.location();
             if (id.getNamespace().equals("c") && id.getPath().startsWith("ores/")) tags.add(tag);
         });
         return tags;
@@ -84,7 +84,7 @@ public final class VeinFinder {
 
     /// The mod and the ore name without the stone type: "simpleores:deepslate_ignithra_ore" -> "simpleores:ignithra".
     private static String oreName(Block block) {
-        Identifier id = BuiltInRegistries.BLOCK.getKey(block);
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
         String path = id.getPath();
         if (path.endsWith("_ore")) path = path.substring(0, path.length() - 4);
         for (String prefix : STONE_PREFIXES) {

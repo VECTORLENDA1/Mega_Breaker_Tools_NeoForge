@@ -3,17 +3,12 @@ package com.exoticmoss.megabreakertools.client;
 import com.exoticmoss.megabreakertools.item.custom.IModeSwitchable;
 import com.exoticmoss.megabreakertools.network.ToolSettingsPacket;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.exoticmoss.megabreakertools.util.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /// The settings screen of the tool in the main hand (opened with the "tool settings" key, G by default).
 ///  - Left: the tool, big and turning slowly.
@@ -39,7 +34,6 @@ public class ToolSettingsScreen extends Screen {
     private static final int TEXT_DIM = 0xFFA0A0B0;
 
     private int left, top;
-    private ItemEntity display;
     /// When the screen was opened: the tool turns with the real time, so it keeps turning while the game is paused.
     private final long openedAt = System.currentTimeMillis();
 
@@ -51,12 +45,12 @@ public class ToolSettingsScreen extends Screen {
     public static void openIfHolding() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null && minecraft.player.getMainHandItem().getItem() instanceof IModeSwitchable) {
-            minecraft.gui.setScreen(new ToolSettingsScreen());
+            minecraft.setScreen(new ToolSettingsScreen());
         }
     }
 
     private static void send(ToolSettingsPacket packet) {
-        ClientPacketDistributor.sendToServer(packet);
+        PacketDistributor.sendToServer(packet);
     }
 
     private ItemStack tool() {
@@ -119,7 +113,6 @@ public class ToolSettingsScreen extends Screen {
         if (!(tool().getItem() instanceof IModeSwitchable)) onClose();
     }
 
-    @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         ItemStack stack = tool();
         graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, PANEL);
@@ -130,26 +123,46 @@ public class ToolSettingsScreen extends Screen {
         int vx = left + 10, vy = top + CONTENT_Y;
         graphics.fill(vx, vy, vx + VIEW, vy + VIEW, VIEW_COLOR);
         if (!stack.isEmpty() && minecraft.level != null) {
-            if (display == null || !ItemStack.isSameItem(display.getItem(), stack)) {
-                display = new ItemEntity(minecraft.level, 0, 0, 0, stack.copy());
-                display.setId(Integer.MIN_VALUE + 7);
-            }
-            EntityRenderer<? super ItemEntity, ?> renderer = minecraft.getEntityRenderDispatcher().getRenderer(display);
-            EntityRenderState state = renderer.createRenderState(display, a);
-            state.ageInTicks = (System.currentTimeMillis() - openedAt) / 50F * TURN_SPEED;
-            state.shadowPieces.clear();
-            state.outlineColor = 0;
-            graphics.entity(state, TOOL_SCALE, new Vector3f(0, 0.55F, 0), new Quaternionf().rotateZ((float) Math.PI), null,
-                    vx, vy, vx + VIEW, vy + VIEW);
+            // (drawn now, over the box)
+            graphics.afterItems();
+            var guiGraphics = graphics.graphics();
+            var pose = guiGraphics.pose();
+            float ticks = (System.currentTimeMillis() - openedAt) / 50F * TURN_SPEED;
+            pose.pushPose();
+            pose.translate(vx + VIEW / 2f, vy + VIEW / 2f, 150);
+            pose.scale(TOOL_SCALE, -TOOL_SCALE, TOOL_SCALE);
+            pose.mulPose(com.mojang.math.Axis.YP.rotation(ticks / 20F));
+            com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();
+            minecraft.getItemRenderer().renderStatic(stack, net.minecraft.world.item.ItemDisplayContext.FIXED, 0xF000F0,
+                    net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, pose, guiGraphics.bufferSource(), minecraft.level, 0);
+            guiGraphics.flush();
+            com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
+            pose.popPose();
         }
         graphics.text(font, Component.translatable("screen.megabreakertools.tool.mode"), vx, vy + VIEW + 4, TEXT_DIM);
         graphics.text(font, Component.translatable("screen.megabreakertools.tool.size"), vx + VIEW + 12, top + CONTENT_Y - 11, TEXT_DIM);
 
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.render(graphics.graphics(), mouseX, mouseY, a);
+        graphics.afterItems();
     }
 
     @Override
     public boolean isPauseScreen() {
         return true;
+    }
+
+    // ---------------------------------------------------------------- 1.21.1 screen methods
+
+    @Override
+    public void render(net.minecraft.client.gui.GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        GuiGraphicsExtractor graphics = new GuiGraphicsExtractor(guiGraphics);
+        extractRenderState(graphics, mouseX, mouseY, partialTick);
+        graphics.flush();
+    }
+
+    /// The background is drawn first in render (the panel is drawn by extractRenderState).
+    @Override
+    public void renderBackground(net.minecraft.client.gui.GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
     }
 }

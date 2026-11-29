@@ -7,7 +7,7 @@ import org.lwjgl.glfw.GLFW;
 /// The key that opens the tool settings screen (G by default; it can be changed in Options > Controls).
 public final class ToolSettingsKey {
     public static final KeyMapping KEY = new KeyMapping("key.megabreakertools.tool_settings",
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, KeyMapping.Category.GAMEPLAY);
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.gameplay");
 
     private ToolSettingsKey() {
     }

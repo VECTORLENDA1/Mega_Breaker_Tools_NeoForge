@@ -4,17 +4,17 @@ import com.exoticmoss.megabreakertools.component.ClusterContents;
 import com.exoticmoss.megabreakertools.item.custom.DropClusterItem;
 import com.exoticmoss.megabreakertools.network.ClusterActionPacket;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.exoticmoss.megabreakertools.util.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
+import com.exoticmoss.megabreakertools.util.gui.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -68,11 +68,11 @@ public class ClusterScreen extends Screen {
 
     /// Opens the screen for the cluster in this hand (client only).
     public static void open(InteractionHand hand) {
-        Minecraft.getInstance().gui.setScreen(new ClusterScreen(hand));
+        Minecraft.getInstance().setScreen(new ClusterScreen(hand));
     }
 
     private static void send(ClusterActionPacket packet) {
-        ClientPacketDistributor.sendToServer(packet);
+        PacketDistributor.sendToServer(packet);
     }
 
     // ---------------------------------------------------------------- the cluster
@@ -196,7 +196,7 @@ public class ClusterScreen extends Screen {
         return true;
     }
 
-    @Override
+    
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         ClusterContents contents = contents();
         List<Integer> order = order(contents);
@@ -214,7 +214,7 @@ public class ClusterScreen extends Screen {
                 return true;
             }
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(event.x(), event.y(), event.button());
     }
 
     private int cellX(int slot) {
@@ -229,7 +229,6 @@ public class ClusterScreen extends Screen {
         if (!(cluster().getItem() instanceof DropClusterItem)) onClose();
     }
 
-    @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         ClusterContents contents = contents();
         List<Integer> order = order(contents);
@@ -287,7 +286,8 @@ public class ClusterScreen extends Screen {
                     left + panelWidth / 2, rowY + CELL + 18, TEXT_DIM);
         }
 
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.render(graphics.graphics(), mouseX, mouseY, a);
+        graphics.afterItems();
     }
 
     /// A green square with a white check mark (drawn with small rectangles).
@@ -332,5 +332,25 @@ public class ClusterScreen extends Screen {
         protected void applyValue() {
             amount = 1 + (int) Math.round(value * (max - 1));
         }
+    }
+
+    // ---------------------------------------------------------------- 1.21.1 screen methods
+
+    @Override
+    public void render(net.minecraft.client.gui.GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        GuiGraphicsExtractor graphics = new GuiGraphicsExtractor(guiGraphics);
+        extractRenderState(graphics, mouseX, mouseY, partialTick);
+        graphics.flush();
+    }
+
+    /// The background is drawn first in render (the panel is drawn by extractRenderState).
+    @Override
+    public void renderBackground(net.minecraft.client.gui.GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        return mouseClicked(new MouseButtonEvent(mouseX, mouseY, button), false);
     }
 }

@@ -13,7 +13,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -26,7 +25,7 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
-import net.minecraft.util.TriState;
+import net.neoforged.neoforge.common.util.TriState;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -34,7 +33,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -62,7 +61,7 @@ public class ModEvents {
     private record InitialBlock(BlockPos pos, long gameTime) {}
 
     @SubscribeEvent
-    public static void onToolsUsage(BreakBlockEvent event) {
+    public static void onToolsUsage(BlockEvent.BreakEvent event) {
         Player player = event.getPlayer();
         ItemStack mainHandItem = player.getMainHandItem();
 
@@ -240,7 +239,7 @@ public class ModEvents {
         cluster.discard();
 
         ServerPlayer owner = null;
-        String id = cluster.getPersistentData().getStringOr(CLUSTER_OWNER, "");
+        String id = cluster.getPersistentData().getString(CLUSTER_OWNER);
         if (!id.isEmpty()) {
             try {
                 owner = server.getPlayerList().getPlayer(UUID.fromString(id));
@@ -255,10 +254,8 @@ public class ModEvents {
             owner.level().playSound(null, owner.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.6F, 1.0F);
             return;
         }
-        LevelData.RespawnData spawn = server.getRespawnData();
-        ServerLevel level = server.getLevel(spawn.dimension());
-        if (level == null) level = server.overworld();
-        BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, spawn.pos());
+        ServerLevel level = server.overworld();
+        BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, level.getSharedSpawnPos());
         spawnCluster(level, Vec3.atBottomCenterOf(top), stack, null);
     }
 
@@ -275,7 +272,7 @@ public class ModEvents {
         if (!cluster.isAlive() || !(cluster.getItem().getItem() instanceof DropClusterItem)) return;
 
         // Fell into the void: saved before the game deletes it
-        if (cluster.getY() < cluster.level().getMinY() - VOID_RESCUE_DEPTH) {
+        if (cluster.getY() < cluster.level().getMinBuildHeight() - VOID_RESCUE_DEPTH) {
             rescueFromVoid(cluster);
             return;
         }

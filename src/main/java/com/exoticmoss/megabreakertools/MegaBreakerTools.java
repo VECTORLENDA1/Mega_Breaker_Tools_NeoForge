@@ -2,8 +2,7 @@ package com.exoticmoss.megabreakertools;
 
 import com.mojang.logging.LogUtils;
 import com.exoticmoss.megabreakertools.client.DropClusterItemRenderer;
-import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
+import net.minecraft.resources.ResourceLocation;
 import com.exoticmoss.megabreakertools.component.ModDataComponents;
 import com.exoticmoss.megabreakertools.item.ModCreativeModTabs;
 import com.exoticmoss.megabreakertools.item.ModItems;
@@ -70,10 +69,18 @@ public class MegaBreakerTools {
             event.register(com.exoticmoss.megabreakertools.client.ToolSettingsKey.KEY);
         }
 
-        // 3D item model of the Drop Cluster ("type": "megabreakertools:drop_cluster" in the item model file)
+        // 3D item of the Drop Cluster (its item model is "builtin/entity": this draws it)
         @SubscribeEvent
-        public static void registerItemRenderers(RegisterSpecialModelRendererEvent event) {
-            event.register(Identifier.fromNamespaceAndPath(MODID, "drop_cluster"), DropClusterItemRenderer.Unbaked.MAP_CODEC);
+        public static void registerItemRenderers(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+            event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+                private DropClusterItemRenderer renderer;
+
+                @Override
+                public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                    if (renderer == null) renderer = new DropClusterItemRenderer();
+                    return renderer;
+                }
+            }, com.exoticmoss.megabreakertools.item.ModItems.DROP_CLUSTER.get());
         }
 
     }

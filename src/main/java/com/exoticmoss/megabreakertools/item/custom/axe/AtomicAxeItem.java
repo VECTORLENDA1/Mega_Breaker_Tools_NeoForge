@@ -1,13 +1,16 @@
 package com.exoticmoss.megabreakertools.item.custom.axe;
 
+import net.minecraft.world.item.DiggerItem;
+import net.minecraft.world.item.Tier;
+import net.minecraft.tags.BlockTags;
+import java.util.List;
+
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemInstance;
-import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.function.Consumer;
 
 import com.google.common.collect.ImmutableMap;
 import com.exoticmoss.megabreakertools.item.custom.IModeSwitchable;
-import net.minecraft.advancements.triggers.CriteriaTriggers;
+import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -35,15 +38,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public class AtomicAxeItem extends Item implements IModeSwitchable {
+public class AtomicAxeItem extends DiggerItem implements IModeSwitchable {
     /// Breaking a log fells the whole tree (see ModEvents.findTree)
     @Override
     public boolean fellsTrees() {
         return true;
     }
 
-    public AtomicAxeItem(Properties pProperties) {
-        super(pProperties);
+    public AtomicAxeItem(Tier pTier, Properties pProperties) {
+        super(pTier, BlockTags.MINEABLE_WITH_AXE, pProperties);
     }
 
     @Override
@@ -58,9 +61,9 @@ public class AtomicAxeItem extends Item implements IModeSwitchable {
 
     /// This shows the text on the tooltip of the tool
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        addModeTooltip(stack, tooltipComponents);
-        super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        addModeTooltip(stack, tooltipComponents::add);
+        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }
 
     /// Calculates an area of destruction based on the direction of impact
@@ -185,7 +188,7 @@ public class AtomicAxeItem extends Item implements IModeSwitchable {
             level.playSound(null, clickedPos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0F, 1.0F);
 
             /// Applies durability (0 for now, like the other tools in your mod)
-            itemStack.hurtAndBreak(0, player, context.getHand());
+            itemStack.hurtAndBreak(0, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(context.getHand()));
 
             if (player instanceof ServerPlayer sp) {
                 CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(sp, clickedPos, itemStack);
@@ -241,7 +244,7 @@ public class AtomicAxeItem extends Item implements IModeSwitchable {
     }
 
     @Override
-    public boolean canPerformAction(ItemInstance stack, net.neoforged.neoforge.common.ItemAbility itemAbility) {
+    public boolean canPerformAction(ItemStack stack, net.neoforged.neoforge.common.ItemAbility itemAbility) {
         return net.neoforged.neoforge.common.ItemAbilities.DEFAULT_AXE_ACTIONS.contains(itemAbility);
     }
 }

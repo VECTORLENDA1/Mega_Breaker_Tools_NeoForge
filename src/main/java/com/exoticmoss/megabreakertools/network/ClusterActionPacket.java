@@ -9,7 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -29,7 +29,7 @@ public record ClusterActionPacket(boolean mainHand, int action, int index, Strin
     public static final int TAKE = 2;
 
     public static final Type<ClusterActionPacket> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath(MegaBreakerTools.MODID, "cluster_action"));
+            new Type<>(ResourceLocation.fromNamespaceAndPath(MegaBreakerTools.MODID, "cluster_action"));
 
     public static final StreamCodec<ByteBuf, ClusterActionPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.BOOL, ClusterActionPacket::mainHand,

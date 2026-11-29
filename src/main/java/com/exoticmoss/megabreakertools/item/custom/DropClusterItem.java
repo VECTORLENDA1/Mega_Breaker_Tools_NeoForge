@@ -12,7 +12,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
@@ -45,17 +44,17 @@ public class DropClusterItem extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack cluster = player.getItemInHand(hand);
         // Big clusters (MANAGE_THRESHOLD items or more): right-click opens the cluster screen, where items
         // can be deleted or all taken out. Shift + right-click always takes everything out right away
         if (getContents(cluster).totalCount() >= MANAGE_THRESHOLD && !player.isShiftKeyDown()) {
             if (level.isClientSide()) com.exoticmoss.megabreakertools.client.ClusterScreen.open(hand);
-            return InteractionResult.SUCCESS;
+            return net.minecraft.world.InteractionResultHolder.success(cluster);
         }
-        if (level.isClientSide()) return InteractionResult.SUCCESS;
+        if (level.isClientSide()) return net.minecraft.world.InteractionResultHolder.success(cluster);
         takeAll(level, player, cluster);
-        return InteractionResult.SUCCESS;
+        return net.minecraft.world.InteractionResultHolder.success(cluster);
     }
 
     /// Takes the items out of the cluster into the player's inventory (what doesn't fit stays inside)
@@ -93,7 +92,7 @@ public class DropClusterItem extends Item {
             cluster.shrink(1);
         } else {
             cluster.set(ModDataComponents.CLUSTER_CONTENTS.get(), rest);
-            player.sendOverlayMessage(Component.translatable("item.megabreakertools.drop_cluster.inventory_full").withStyle(ChatFormatting.RED));
+            player.displayClientMessage(Component.translatable("item.megabreakertools.drop_cluster.inventory_full").withStyle(ChatFormatting.RED), true);
         }
 
         if (collectedAny) {
@@ -112,7 +111,7 @@ public class DropClusterItem extends Item {
             player.getInventory().add(stack);
             given += size - stack.getCount();
             if (!stack.isEmpty()) {
-                player.sendOverlayMessage(Component.translatable("item.megabreakertools.drop_cluster.inventory_full").withStyle(ChatFormatting.RED));
+                player.displayClientMessage(Component.translatable("item.megabreakertools.drop_cluster.inventory_full").withStyle(ChatFormatting.RED), true);
                 break;
             }
         }
@@ -120,16 +119,16 @@ public class DropClusterItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         ClusterContents contents = getContents(stack);
         if (contents.totalCount() >= MANAGE_THRESHOLD) {
-            tooltip.accept(Component.translatable("item.megabreakertools.drop_cluster.tooltip_manage").withStyle(ChatFormatting.GOLD));
+            tooltip.add(Component.translatable("item.megabreakertools.drop_cluster.tooltip_manage").withStyle(ChatFormatting.GOLD));
         } else {
-            tooltip.accept(Component.translatable("item.megabreakertools.drop_cluster.tooltip").withStyle(ChatFormatting.GOLD));
+            tooltip.add(Component.translatable("item.megabreakertools.drop_cluster.tooltip").withStyle(ChatFormatting.GOLD));
         }
-        tooltip.accept(Component.translatable("item.megabreakertools.drop_cluster.total", contents.totalCount()).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.megabreakertools.drop_cluster.total", contents.totalCount()).withStyle(ChatFormatting.GRAY));
         if (contents.experience() > 0) {
-            tooltip.accept(Component.translatable("item.megabreakertools.drop_cluster.experience", contents.experience()).withStyle(ChatFormatting.GREEN));
+            tooltip.add(Component.translatable("item.megabreakertools.drop_cluster.experience", contents.experience()).withStyle(ChatFormatting.GREEN));
         }
 
         // The kinds of items with more first
@@ -137,11 +136,11 @@ public class DropClusterItem extends Item {
         sorted.sort((a, b) -> Integer.compare(b.count(), a.count()));
         for (int i = 0; i < Math.min(TOOLTIP_LINES, sorted.size()); i++) {
             ClusterContents.Entry entry = sorted.get(i);
-            tooltip.accept(Component.literal(entry.count() + "x ").append(entry.create(1).getHoverName()).withStyle(ChatFormatting.DARK_GRAY));
+            tooltip.add(Component.literal(entry.count() + "x ").append(entry.create(1).getHoverName()).withStyle(ChatFormatting.DARK_GRAY));
         }
         if (sorted.size() > TOOLTIP_LINES) {
-            tooltip.accept(Component.translatable("item.megabreakertools.drop_cluster.more", sorted.size() - TOOLTIP_LINES).withStyle(ChatFormatting.DARK_GRAY));
+            tooltip.add(Component.translatable("item.megabreakertools.drop_cluster.more", sorted.size() - TOOLTIP_LINES).withStyle(ChatFormatting.DARK_GRAY));
         }
-        super.appendHoverText(stack, context, display, tooltip, flag);
+        super.appendHoverText(stack, context, tooltip, flag);
     }
 }

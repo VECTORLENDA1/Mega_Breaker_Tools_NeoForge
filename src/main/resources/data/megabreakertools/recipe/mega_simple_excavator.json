@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "L": "#minecraft:logs",
-    "S": "megabreakertools:simple_shovel",
-    "I": "simpleores:ignithra_block"
+    "L": {
+      "tag": "minecraft:logs"
+    },
+    "S": {
+      "item": "megabreakertools:simple_shovel"
+    },
+    "I": {
+      "item": "simpleores:ignithra_block"
+    }
   },
   "pattern": [
     "ISI",
